@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Movie Ratings</title>
+<style>
+:root{color-scheme:dark;--bg:#16090d;--panel:#281216;--panel2:#35191e;--text:#fff3e8;--muted:#d0b9b5;--green:#a9c98b;--red:#f0a09b;--gold:#f2ce7a;--line:#62343a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -14%,rgba(197,48,57,.46),transparent 43%),radial-gradient(ellipse at 50% 0,#4a1820 0,#1d0d12 62%,#12090c 100%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:980px;margin:auto;padding:42px 20px 70px;position:relative}.eyebrow{color:var(--gold);font-weight:750;letter-spacing:.16em;text-transform:uppercase;font-size:.75rem}.eyebrow::before{content:"✦  ";color:var(--red)}.eyebrow::after{content:"  ✦";color:var(--green)}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.05;margin:.45rem 0;text-wrap:balance;text-shadow:0 3px 28px rgba(242,206,122,.16)}.intro{color:var(--muted);max-width:680px;margin:12px 0 25px}
+.searchbox{display:flex;gap:10px;align-items:center;background:rgba(25,35,30,.9);border:1px solid #536347;border-radius:16px;padding:10px 14px;box-shadow:0 10px 35px rgba(0,0,0,.18);transition:border-color .2s,box-shadow .2s}.searchbox:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px rgba(242,206,122,.13)}.searchbox>span{color:var(--gold);font-size:1.25rem}
+.searchbox input{background:transparent;border:0;outline:0;color:var(--text);font:inherit;width:100%;font-size:1.05rem}.searchbox input::placeholder{color:#9eaa9f}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0 22px}.pill{border:1px solid #405344;background:rgba(23,34,27,.88);color:#d5ddcf;padding:5px 11px;border-radius:99px;font-size:.82rem}.pill:nth-child(odd){border-color:#63443c}
+.winners{margin:22px 0 26px}.winners h2{font-size:1.15rem;margin:0 0 10px}.winner-controls{display:flex;align-items:center;gap:9px;margin-bottom:9px}.winner-controls label{color:var(--muted);font-size:.8rem}.winner-controls select{max-width:100%;padding:6px 9px;border:1px solid #713c42;border-radius:9px;background:#35191e;color:var(--text);font:inherit;font-size:.84rem}.winner-controls select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.winner-grid{display:block;padding:5px 13px;border:1px solid #713c42;border-radius:13px;background:linear-gradient(140deg,rgba(74,29,36,.94),rgba(40,18,23,.95))}.winner-card{display:grid;grid-template-columns:minmax(135px,.85fr) minmax(0,2fr);gap:12px;align-items:center;padding:6px 2px;border-bottom:1px solid rgba(190,112,101,.2);min-width:0}.winner-card:last-child{border-bottom:0}.winner-category{color:var(--gold);font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.winner-title{font-size:.82rem;font-weight:650;line-height:1.3;overflow-wrap:anywhere}.winner-icon{display:inline-block;width:1.35rem;margin-right:4px;font-size:.9rem;text-align:center}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 1.5fr;gap:18px;align-items:start}
+.panel{background:linear-gradient(145deg,rgba(57,25,30,.97),rgba(36,17,21,.98));border:1px solid #713c42;border-top-color:#a25650;border-radius:18px;padding:18px;box-shadow:0 18px 48px rgba(0,0,0,.28)}
+.panel h2{font-size:1.05rem;margin:0 0 12px}.panel>h2::before{content:"❄  ";color:var(--red)}
+.results{max-height:620px;overflow:auto;display:grid;gap:7px;scrollbar-color:#8b4a4b transparent}
+.filters{display:grid;gap:9px;margin:-2px 0 13px}.filters label{display:grid;gap:4px;color:var(--muted);font-size:.78rem}.filters select{width:100%;padding:8px 10px;border:1px solid #713c42;border-radius:9px;background:#35191e;color:var(--text);font:inherit;font-size:.88rem}.filters select:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.movie{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:12px;background:linear-gradient(110deg,rgba(77,34,40,.92),rgba(53,26,31,.94));color:var(--text);cursor:pointer;font:inherit;transition:transform .16s,border-color .16s,background .16s}.movie:hover,.movie.active{border-color:#d08075;background:linear-gradient(110deg,#74333a,#553036);transform:translateY(-1px)}.movie.active{box-shadow:inset 3px 0 var(--gold)}.movie:focus-visible{outline:2px solid var(--gold);outline-offset:2px}.movie small{color:#dec9c2;white-space:nowrap}
+.empty{color:var(--muted);padding:16px 5px}
+.detail-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.detail-head h2{font-size:1.45rem;margin:0}.count{color:var(--muted);font-size:.85rem}
+.avg{font-size:1.6rem;color:var(--gold);font-weight:800;white-space:nowrap;text-shadow:0 0 20px rgba(242,206,122,.2)}
+.bechdel-status{display:flex;margin-top:10px}.bechdel-mark{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border:1px solid currentColor;border-radius:99px;font-size:.78rem;font-weight:750;line-height:1.35}.bechdel-mark.pass{color:var(--green)}.bechdel-mark.fail{color:var(--red)}
+.section-label{font-size:.78rem;color:var(--green);font-weight:750;text-transform:uppercase;letter-spacing:.1em;margin:22px 0 10px}.section-label::after{content:"  ✧";color:var(--red)}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:10px;align-items:center;margin:12px 0}
+.metric-name{font-size:.92rem}.metric-value{text-align:right;font-weight:750;font-variant-numeric:tabular-nums;color:#f5e6bf}
+.track{height:8px;background:#542b31;border-radius:20px;overflow:hidden;margin-top:6px}.fill{height:100%;background:linear-gradient(90deg,#a93743 0%,#e37f68 55%,#f2ce7a 100%);border-radius:20px}
+.popular-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-top:22px}.popular-pick{background:linear-gradient(115deg,rgba(76,35,41,.85),rgba(48,25,30,.9));border:1px solid rgba(190,112,101,.3);border-radius:13px;padding:14px}.popular-pick .q{color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px}.popular-pick .a{font-weight:650;overflow-wrap:anywhere}.popular-pick .votes{display:block;color:var(--gold);font-size:.78rem;margin-top:7px}
+.top-submit{display:inline-flex;align-items:center;gap:8px;margin:2px 0 8px;padding:11px 17px;border:1px solid #b5d895;border-radius:12px;background:linear-gradient(135deg,#3b7a4a,#285b39);color:#fff8e9;font-weight:800;text-decoration:none;box-shadow:0 6px 20px rgba(21,8,11,.25);transition:transform .16s,filter .16s}.top-submit:hover{transform:translateY(-1px);filter:brightness(1.13)}.top-submit:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.submit-panel{margin-top:22px;scroll-margin-top:20px}.submit-panel p{color:var(--muted)}.form-frame{width:100%;height:min(1100px,78vh);min-height:650px;border:0;border-radius:12px;background:#fff}.form-link{display:inline-flex;margin:5px 0 14px;padding:9px 13px;border-radius:10px;background:#3b7a4a;color:var(--text);font-weight:700;text-decoration:none}.form-link:hover{background:#4b925b}.setup-note{padding:10px 12px;border:1px solid rgba(242,206,122,.35);border-radius:10px;color:#f5e6bf;font-size:.85rem}
+footer{color:var(--muted);font-size:.8rem;margin-top:20px;border-top:1px solid rgba(189,199,186,.15);padding-top:15px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.results{max-height:250px}main{padding:30px 14px 50px}}
+@media(max-width:520px){.winner-card{grid-template-columns:minmax(0,1fr);gap:2px}.winner-category,.winner-title{grid-column:1}}
+</style>
+</head>
+<body><main>
+<div class="eyebrow">The Christmas movie scoreboard</div>
+<h1>Find your festive film. 🎄</h1>
+<p class="intro">Search for a movie to see its average ratings, most-picked plot and final verdict, and whether reviewers say it passes the Bechdel test.</p>
+<a class="top-submit" href="#submit-review">✍️ Submit a new review <span aria-hidden="true">↓</span></a>
+<section class="winners" aria-labelledby="winnersHeading"><h2 id="winnersHeading">Category winner</h2><div class="winner-controls"><label for="winnerCategory">Show winner for</label><select id="winnerCategory"></select></div><div class="winner-grid" id="winners" aria-live="polite"></div></section>
+<div class="searchbox"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search a movie title…" autocomplete="off" aria-label="Search movies"></div>
+<div class="meta"><span class="pill" id="movieCount"></span><span class="pill" id="reviewCount"></span></div>
+<div class="layout">
+<section class="panel"><h2>Movies</h2><div class="filters"><label for="plotFilter">Filter by most-picked plot<select id="plotFilter"><option value="">All plots</option></select></label><label for="verdictFilter">Filter by most-picked final verdict<select id="verdictFilter"><option value="">All verdicts</option></select></label></div><div class="results" id="results"></div></section>
+<section class="panel" id="detail" aria-live="polite"><div class="empty">Choose a movie from the list to see its ratings.</div></section>
+</div>
+<section class="panel submit-panel" id="submit-review"><h2>Submit your Christmas movie rating</h2><p>Share a review using the questionnaire below.</p><a class="form-link" href="https://docs.google.com/forms/d/e/1FAIpQLSc0KvAXQKOXJrfJ1x4ALefDjlblE7shAo4XMTNfrNKxSmq8bg/viewform?usp=header" target="_blank" rel="noopener">Open questionnaire in a new tab ↗</a><iframe class="form-frame" src="https://docs.google.com/forms/d/e/1FAIpQLSc0KvAXQKOXJrfJ1x4ALefDjlblE7shAo4XMTNfrNKxSmq8bg/viewform?embedded=true" title="Christmas movie rating questionnaire" loading="lazy">Loading questionnaire…</iframe></section>
+</main>
+<script>
+// Set these to the Supabase project's project URL and publishable/anon key.
+// Never put a service_role or secret API key in this browser file.
+const SUPABASE_URL = "";
+const SUPABASE_ANON_KEY = "";
+let records = [{"title": "Guarding Stars", "answers": {"Christmas intensity": 2, "Acting": 3, "Plot coherence": 3, "Life impact": 3, "Visual aesthetics": 3, "Cast diversity": 2, "Bechdel test": "Yes", "Plot trope": "The fake relationship", "Soundtrack": 2, "Rewatchability": 3, "Overall rating": 3, "Final verdict": "Medium quality but festive"}}, 
+{"title": "Jingle All The Way", "answers": {"Christmas intensity": 5, "Acting": 3, "Plot coherence": 1, "Life impact": 3, "Visual aesthetics": 4, "Cast diversity": 3, "Bechdel test": "No", "Plot trope": "None of these plots, it's actually an original movie !", "Soundtrack": 2, "Rewatchability": 5, "Overall rating": 4, "Final verdict": "Guilty pleasure"}}, 
+{"title": "In Bruges", "answers": {"Christmas intensity": 2, "Acting": 5, "Plot coherence": 5, "Life impact": 4, "Visual aesthetics": 5, "Cast diversity": 5, "Bechdel test": "No", "Plot trope": "None of these plots, it's actually an original movie !", "Soundtrack": 4, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "Guarding Stars", "answers": {"Christmas intensity": 4, "Acting": 4, "Plot coherence": 2, "Life impact": 1, "Visual aesthetics": 3, "Cast diversity": 1, "Bechdel test": "No", "Plot trope": "The fake relationship", "Soundtrack": 1, "Rewatchability": 2, "Overall rating": 2, "Final verdict": "Medium quality but festive"}}, 
+{"title": "Klaus", "answers": {"Christmas intensity": 5, "Acting": 3, "Plot coherence": 4, "Life impact": 4, "Visual aesthetics": 4, "Cast diversity": 4, "Bechdel test": "No", "Plot trope": "Santa gets lost", "Soundtrack": 4, "Rewatchability": 4, "Overall rating": 4, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "The Polar Express", "answers": {"Christmas intensity": 4, "Acting": 4, "Plot coherence": 3, "Life impact": 2, "Visual aesthetics": 1, "Cast diversity": 4, "Bechdel test": "No", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 3, "Rewatchability": 2, "Overall rating": 2, "Final verdict": "Certified Christmas classic (everyone should watch), Cinematic malpractice"}}, 
+{"title": "Rudolph the Red-Nosed Reindeer: The Movie", "answers": {"Christmas intensity": 5, "Plot coherence": 3, "Life impact": 5, "Visual aesthetics": 5, "Cast diversity": 1, "Bechdel test": "No", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 5, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch), Guilty pleasure"}}, 
+{"title": "Love Actually", "answers": {"Christmas intensity": 5, "Acting": 4, "Plot coherence": 2, "Life impact": 1, "Visual aesthetics": 2, "Cast diversity": 4, "Bechdel test": "Yes", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 3, "Rewatchability": 1, "Overall rating": 2, "Final verdict": "Medium quality but festive"}}, 
+{"title": "A Dog's Perfect Christmas", "answers": {"Christmas intensity": 4, "Acting": 1, "Plot coherence": 2, "Life impact": 1, "Visual aesthetics": 2, "Cast diversity": 1, "Bechdel test": "Yes", "Plot trope": "The grinch", "Soundtrack": 1, "Rewatchability": 1, "Overall rating": 1, "Final verdict": "Cinematic malpractice"}}, 
+{"title": "Guarding Stars", "answers": {"Christmas intensity": 4, "Acting": 2, "Plot coherence": 1, "Life impact": 1, "Visual aesthetics": 1, "Cast diversity": 1, "Bechdel test": "Yes", "Plot trope": "The fake relationship", "Soundtrack": 2, "Rewatchability": 2, "Overall rating": 2, "Final verdict": "Guilty pleasure"}}, 
+{"title": "Guarding Stars", "answers": {"Christmas intensity": 3, "Acting": 1, "Plot coherence": 1, "Life impact": 1, "Visual aesthetics": 2, "Cast diversity": 1, "Bechdel test": "Yes", "Plot trope": "The big-city career return, The fake relationship, The grinch", "Soundtrack": 2, "Rewatchability": 1, "Overall rating": 1, "Final verdict": "Cinematic malpractice"}}, 
+{"title": "Guarding Stars", "answers": {"Christmas intensity": 2, "Acting": 2, "Plot coherence": 2, "Life impact": 2, "Visual aesthetics": 2, "Cast diversity": 2, "Bechdel test": "Yes", "Plot trope": "The fake relationship", "Soundtrack": 1, "Rewatchability": 1, "Overall rating": 2, "Final verdict": "Cinematic malpractice"}}, 
+{"title": "Guarding Stars", "answers": {"Christmas intensity": 4, "Acting": 2, "Plot coherence": 2, "Life impact": 2, "Visual aesthetics": 2, "Cast diversity": 1, "Bechdel test": "No", "Plot trope": "The fake relationship", "Soundtrack": 2, "Rewatchability": 3, "Overall rating": 2, "Final verdict": "Medium quality but festive"}}, 
+{"title": "The Muppets Christmas Carol", "answers": {"Christmas intensity": 3, "Acting": 5, "Plot coherence": 5, "Life impact": 4, "Visual aesthetics": 3, "Cast diversity": 5, "Bechdel test": "Yes", "Plot trope": "The grinch", "Soundtrack": 4, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "Barbie in the Nutcracker", "answers": {"Christmas intensity": 2, "Acting": 3, "Plot coherence": 3, "Life impact": 2, "Visual aesthetics": 4, "Cast diversity": 5, "Bechdel test": "Yes", "Plot trope": "The secret royal, The magical wish", "Soundtrack": 5, "Rewatchability": 2, "Overall rating": 2, "Final verdict": "Cinematic malpractice"}}, 
+{"title": "A Knight Before Christmas", "answers": {"Christmas intensity": 5, "Acting": 1, "Plot coherence": 1, "Life impact": 1, "Visual aesthetics": 2, "Cast diversity": 1, "Bechdel test": "No", "Plot trope": "The secret royal, Saving the local landmark, The magical wish", "Soundtrack": 1, "Rewatchability": 1, "Overall rating": 1, "Final verdict": "Threat to feminism"}}, 
+{"title": "When Mom Is Away... With the Family", "answers": {"Christmas intensity": 4, "Acting": 4, "Plot coherence": 3, "Life impact": 4, "Visual aesthetics": 4, "Cast diversity": 4, "Bechdel test": "No", "Plot trope": "The snowstorm, Santa gets lost", "Soundtrack": 4, "Rewatchability": 3, "Overall rating": 3, "Final verdict": "Medium quality but festive"}}, 
+{"title": "Cortina Express", "answers": {"Christmas intensity": 3, "Acting": 4, "Plot coherence": 1, "Life impact": 2, "Visual aesthetics": 3, "Cast diversity": 1, "Bechdel test": "No", "Plot trope": "None of these plots, it's actually an original movie !", "Soundtrack": 4, "Rewatchability": 2, "Overall rating": 2, "Final verdict": "Cinematic malpractice"}}, 
+{"title": "Dearest Relatives, Poisonous Relations (Parenti Serpenti)", "answers": {"Christmas intensity": 4, "Acting": 3, "Plot coherence": 4, "Life impact": 3, "Visual aesthetics": 4, "Cast diversity": 1, "Bechdel test": "Yes", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 1, "Rewatchability": 4, "Overall rating": 4, "Final verdict": "Certified Christmas classic (everyone should watch), Medium quality but festive, Threat to feminism"}}, 
+{"title": "Love Actually", "answers": {"Christmas intensity": 4, "Acting": 4, "Plot coherence": 3, "Life impact": 1, "Visual aesthetics": 4, "Cast diversity": 3, "Bechdel test": "No", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 3, "Rewatchability": 3, "Overall rating": 3, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "The Holiday", "answers": {"Christmas intensity": 1, "Acting": 4, "Plot coherence": 3, "Life impact": 3, "Visual aesthetics": 4, "Cast diversity": 1, "Bechdel test": "No", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 4, "Rewatchability": 5, "Overall rating": 4, "Final verdict": "Guilty pleasure"}}, 
+{"title": "In A Holidaze", "answers": {"Christmas intensity": 4, "Acting": 2, "Plot coherence": 2, "Life impact": 2, "Visual aesthetics": 3, "Cast diversity": 3, "Bechdel test": "Yes", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 4, "Rewatchability": 3, "Overall rating": 4, "Final verdict": "Guilty pleasure"}}, 
+{"title": "Love Actually", "answers": {"Christmas intensity": 3, "Acting": 5, "Plot coherence": 5, "Life impact": 5, "Visual aesthetics": 5, "Cast diversity": 5, "Bechdel test": "Yes", "Plot trope": "None of these plots, it's actually an original movie !", "Soundtrack": 5, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "The Holiday", "answers": {"Christmas intensity": 3, "Acting": 5, "Plot coherence": 4, "Life impact": 4, "Visual aesthetics": 5, "Cast diversity": 2, "Bechdel test": "Yes", "Plot trope": "None of these plots, it's actually an original movie !", "Soundtrack": 3, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "A Boy Called Christmas", "answers": {"Christmas intensity": 4, "Acting": 5, "Plot coherence": 4, "Life impact": 5, "Visual aesthetics": 4, "Cast diversity": 4, "Bechdel test": "No", "Plot trope": "The magical wish", "Soundtrack": 2, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "Clashing Through The Snow", "answers": {"Christmas intensity": 3, "Acting": 3, "Plot coherence": 2, "Life impact": 2, "Visual aesthetics": 3, "Cast diversity": 2, "Bechdel test": "No", "Plot trope": "The fake relationship, The snowstorm", "Soundtrack": 4, "Rewatchability": 2, "Overall rating": 2, "Final verdict": "Cinematic malpractice"}}, 
+{"title": "Clashing Trough The Snow", "answers": {"Christmas intensity": 4, "Acting": 3, "Plot coherence": 4, "Life impact": 2, "Visual aesthetics": 4, "Cast diversity": 2, "Bechdel test": "No", "Plot trope": "The fake relationship, The snowstorm", "Soundtrack": 5, "Rewatchability": 1, "Overall rating": 4, "Final verdict": "Guilty pleasure"}}, 
+{"title": "Three Wishes for Cinderella (Tři oříšky pro Popelku/Drei Haselnüsse für Aschenbrödel)", "answers": {"Christmas intensity": 3, "Acting": 5, "Plot coherence": 5, "Life impact": 5, "Visual aesthetics": 5, "Cast diversity": 2, "Bechdel test": "No", "Plot trope": "The secret royal", "Soundtrack": 5, "Rewatchability": 5, "Overall rating": 5, "Final verdict": "Certified Christmas classic (everyone should watch)"}}, 
+{"title": "Love Actually", "answers": {"Christmas intensity": 4, "Acting": 3, "Plot coherence": 3, "Life impact": 3, "Visual aesthetics": 4, "Cast diversity": 2, "Bechdel test": "No", "Plot trope": "None of these but still very tacky and cliché plot", "Soundtrack": 3, "Rewatchability": 4, "Overall rating": 4, "Final verdict": "Guilty pleasure, Medium quality but festive"}}];
+const builtInRecords=records.slice();
+const numericQuestions = ["Christmas intensity","Acting","Plot coherence","Life impact","Visual aesthetics","Cast diversity","Soundtrack","Rewatchability","Overall rating"];
+function groupRecords(items){
+ const grouped=new Map();
+ for(const r of items){
+  if(!r?.title||!r?.answers)continue;
+  const key=r.title.trim().toLocaleLowerCase();
+  if(!grouped.has(key))grouped.set(key,{title:r.title.trim(),reviews:[]});
+  grouped.get(key).reviews.push(r.answers);
+ }
+ return [...grouped.values()].sort((a,b)=>a.title.localeCompare(b.title));
+}
+let movies = groupRecords(records);
+document.getElementById("movieCount").textContent = `${movies.length} movie titles`;
+document.getElementById("reviewCount").textContent = `${records.length} reviews`;
+const results = document.getElementById("results"), search = document.getElementById("search"), detail = document.getElementById("detail");
+const plotFilter=document.getElementById("plotFilter"),verdictFilter=document.getElementById("verdictFilter"),winnerCategory=document.getElementById("winnerCategory"),winners=document.getElementById("winners"),movieCount=document.getElementById("movieCount");
+let selected = null;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function avg(reviews,q){const vals=reviews.map(r=>r[q]).filter(v=>typeof v==="number"&&Number.isFinite(v));return vals.length?{value:vals.reduce((a,b)=>a+b,0)/vals.length,n:vals.length}:null}
+const pickOptions={
+ "Plot trope":["None of these plots, it's actually an original movie !","None of these but still very tacky and cliché plot","The big-city career return","The fake relationship","Saving the local landmark","Santa gets lost","The magical wish","The secret royal","The snowstorm","The grinch"],
+ "Final verdict":["Certified Christmas classic (everyone should watch)","Medium quality but festive","Cinematic malpractice","Guilty pleasure","Threat to feminism"],
+ "Bechdel test":["Yes","No"]
+};
+function mostPicked(reviews,question,preferLatest=false){
+ const counts=new Map(),lastSeen=new Map(),options=pickOptions[question]||[];
+ for(let i=0;i<reviews.length;i++){
+  const review=reviews[i];
+  const value=review[question];if(typeof value!=="string"||!value.trim())continue;
+  const picked=options.filter(option=>value===option||value.startsWith(option+", ")||value.includes(", "+option+", ")||value.endsWith(", "+option));
+  for(const option of (picked.length?picked:[value.trim()])){counts.set(option,(counts.get(option)||0)+1);lastSeen.set(option,i)}
+ }
+ const highest=Math.max(0,...counts.values());
+ const winners=[...counts].filter(([,count])=>count===highest).map(([value,count])=>({value,count}));
+ if(preferLatest&&winners.length>1){
+  const latest=Math.max(...winners.map(({value})=>lastSeen.get(value)));
+  return winners.filter(({value})=>lastSeen.get(value)===latest).slice(-1);
+ }
+ return winners;
+}
+function renderWinners(){
+ const icons={"Christmas intensity":"🎄","Acting":"🎭","Plot coherence":"🧩","Life impact":"💫","Visual aesthetics":"🎨","Cast diversity":"🌍","Soundtrack":"🎵","Rewatchability":"🔁","Overall rating":"⭐"};
+ const question=winnerCategory.value||"Overall rating";
+ const scored=movies.map(movie=>({movie,rating:avg(movie.reviews,question)})).filter(item=>item.rating);
+ if(!scored.length){winners.innerHTML='<div class="empty">No scores available for this category.</div>';return}
+ const highest=Math.max(...scored.map(item=>item.rating.value));
+ const top=scored.filter(item=>Math.abs(item.rating.value-highest)<1e-9);
+ winners.innerHTML=`<div class="winner-card"><div class="winner-category"><span class="winner-icon" aria-hidden="true">${icons[question]||"🎬"}</span>${esc(question)}</div><div class="winner-title">${top.map(item=>esc(item.movie.title)).join(" · ")}</div></div>`;
+}
+function populateWinnerCategories(){
+ const options=[...numericQuestions.filter(question=>question!=="Overall rating"),"Overall rating"];
+ winnerCategory.innerHTML=options.map(question=>`<option value="${esc(question)}">${esc(question)}</option>`).join("");
+ winnerCategory.value="Overall rating";
+}
+function winningPick(movie,question){return mostPicked(movie.reviews,question,true)[0]?.value||""}
+function populateFilters(){
+ for(const [select,question] of [[plotFilter,"Plot trope"],[verdictFilter,"Final verdict"]]){
+  const values=[...new Set(movies.map(movie=>winningPick(movie,question)).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+  select.innerHTML=`<option value="">All ${question==="Plot trope"?"plots":"verdicts"}</option>`+values.map(value=>`<option value="${esc(value)}">${esc(value)}</option>`).join("");
+ }
+}
+async function loadSupabaseRecords(){
+ if(!SUPABASE_URL||!SUPABASE_ANON_KEY)return;
+ try{
+  const response=await fetch(`${SUPABASE_URL.replace(/\/$/,"")}/rest/v1/movie_reviews?select=title,answers&order=created_at.asc`,{headers:{apikey:SUPABASE_ANON_KEY,Authorization:`Bearer ${SUPABASE_ANON_KEY}`}});
+  if(!response.ok)throw new Error(`Supabase request failed (${response.status})`);
+  const rows=await response.json();
+  if(!rows.length)return;
+  records=[...builtInRecords,...rows.map(row=>({title:row.title,answers:row.answers}))];
+  movies=groupRecords(records);
+  movieCount.textContent=`${movies.length} movie titles`;
+  document.getElementById("reviewCount").textContent=`${records.length} reviews`;
+  selected=null;
+  populateFilters();
+  renderWinners();
+  renderList();
+  if(movies.length){selected=movies[0];renderList();renderDetail()}
+ }catch(error){
+  console.error("Could not load Supabase ratings:",error);
+ }
+}
+function filteredMovies(){
+ const term=search.value.trim().toLocaleLowerCase();
+ return movies.filter(movie=>movie.title.toLocaleLowerCase().includes(term)&&(!plotFilter.value||winningPick(movie,"Plot trope")===plotFilter.value)&&(!verdictFilter.value||winningPick(movie,"Final verdict")===verdictFilter.value));
+}
+function renderList(){
+ const filtered=filteredMovies();
+ movieCount.textContent=search.value.trim()||plotFilter.value||verdictFilter.value?`${filtered.length} of ${movies.length} movie titles`:`${movies.length} movie titles`;
+ if(selected&&!filtered.includes(selected)){selected=null;renderDetail()}
+ results.innerHTML=filtered.length?filtered.map(m=>{
+  const a=avg(m.reviews,"Overall rating");
+  return `<button class="movie ${selected===m?"active":""}" data-title="${esc(m.title)}"><span>${esc(m.title)}</span><small>${a?a.value.toFixed(1)+"/5 · ":""}${m.reviews.length} review${m.reviews.length===1?"":"s"}</small></button>`;
+ }).join(""):`<div class="empty">No movies match that search.</div>`;
+ results.querySelectorAll("button").forEach(btn=>btn.addEventListener("click",()=>{selected=movies.find(m=>m.title===btn.dataset.title);renderList();renderDetail()}));
+}
+function renderDetail(){
+ if(!selected){detail.innerHTML='<div class="empty">Choose a movie from the list to see its ratings.</div>';return}
+ const m=selected, overall=avg(m.reviews,"Overall rating");
+ let out=`<div class="detail-head"><div><h2>${esc(m.title)}</h2><div class="count">${m.reviews.length} review${m.reviews.length===1?"":"s"}</div></div><div class="avg">${overall?overall.value.toFixed(2)+"/5":"—"}</div></div>`;
+ const bechdelPicks=mostPicked(m.reviews,"Bechdel test");
+ if(bechdelPicks.length){
+  const pick=bechdelPicks.find(p=>p.value==="No")||bechdelPicks[0];
+  const passes=pick.value==="Yes";
+  out+=`<div class="bechdel-status"><span class="bechdel-mark ${passes?"pass":"fail"}">${passes?"✓ Passes the Bechdel test":"✕ Does not pass the Bechdel test"}</span></div>`;
+ }
+ out+='<div class="section-label">Average ratings by question</div>';
+ for(const q of numericQuestions){
+  const a=avg(m.reviews,q); if(!a)continue;
+  const pct=Math.max(0,Math.min(100,a.value/5*100));
+  out+=`<div class="metric"><div><div class="metric-name">${esc(q)}</div><div class="track"><div class="fill" style="width:${pct}%"></div></div></div><div class="metric-value">${a.value.toFixed(2)}</div></div>`;
+ }
+ out+='<div class="popular-picks">';
+ for(const [question,label] of [["Plot trope","Most-picked plot"],["Final verdict","Most-picked final verdict"]]){
+  const picks=mostPicked(m.reviews,question,true);
+  out+=`<div class="popular-pick"><div class="q">${label}</div><div class="a">${picks.length?esc(picks[0].value):"No responses"}</div>${picks.length?`<span class="votes">${picks[0].count} of ${m.reviews.length} reviews</span>`:""}</div>`;
+ }
+ out+='</div>';
+ detail.innerHTML=out;
+}
+search.addEventListener("input",renderList);
+plotFilter.addEventListener("change",renderList);
+verdictFilter.addEventListener("change",renderList);
+populateWinnerCategories();
+winnerCategory.addEventListener("change",renderWinners);
+renderWinners();
+populateFilters();
+renderList();
+if(movies.length){selected=movies[0];renderList();renderDetail()}
+loadSupabaseRecords();
+</script></body></html>
